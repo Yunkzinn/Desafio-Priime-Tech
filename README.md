@@ -148,10 +148,9 @@ npm run test:cov
 ### TDD Implementado
 
 Os testes foram escritos seguindo TDD para o módulo de autenticação:
-1. ✅ Teste de login com credenciais válidas
-2. ✅ Teste de login com credenciais inválidas
-3. ✅ Teste de criação de log de acesso
-4. ✅ Teste de proteção de rotas admin
+1. ✅ **Testes Unitários** - AuthService com 100% de cobertura
+2. ✅ **Testes de Integração** - Integração entre serviços
+3. ✅ **Testes de Fluxo** - Criação de usuário → Login → Log de acesso
 
 ## 📚 Documentação da API
 
