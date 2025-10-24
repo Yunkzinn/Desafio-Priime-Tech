@@ -7,6 +7,7 @@ import { User } from '../src/shared/domain/entities/user.entity';
 import { AccessLog } from '../src/shared/domain/entities/access-log.entity';
 import { UserProfile } from '@prisma/client';
 import { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcrypt';
 
 describe('Integration Tests', () => {
   let authService: AuthService;
@@ -83,12 +84,16 @@ describe('Integration Tests', () => {
       userRepository.findByEmail.mockResolvedValue(mockUser);
       jwtService.sign.mockReturnValue('mock-jwt-token');
       accessLogRepository.create.mockResolvedValue(
-        AccessLog.create('user-id', 'user@example.com', '127.0.0.1', 'test-agent'),
+        AccessLog.create(
+          'user-id',
+          'user@example.com',
+          '127.0.0.1',
+          'test-agent',
+        ),
       );
 
       // Mock bcrypt
-      const bcrypt = require('bcrypt');
-      jest.spyOn(bcrypt, 'compare').mockResolvedValue(true);
+      jest.spyOn(bcrypt, 'compare').mockResolvedValue(true as never);
 
       // Test login
       const result = await authService.login(
@@ -100,7 +105,9 @@ describe('Integration Tests', () => {
 
       expect(result).toHaveProperty('accessToken');
       expect(result.accessToken).toBe('mock-jwt-token');
-      expect(userRepository.findByEmail).toHaveBeenCalledWith('user@example.com');
+      expect(userRepository.findByEmail).toHaveBeenCalledWith(
+        'user@example.com',
+      );
       expect(accessLogRepository.create).toHaveBeenCalled();
     });
 
@@ -119,8 +126,7 @@ describe('Integration Tests', () => {
       userRepository.findByEmail.mockResolvedValue(mockUser);
 
       // Mock bcrypt to return false
-      const bcrypt = require('bcrypt');
-      jest.spyOn(bcrypt, 'compare').mockResolvedValue(false);
+      jest.spyOn(bcrypt, 'compare').mockResolvedValue(false as never);
 
       // Test invalid login
       await expect(
@@ -179,14 +185,32 @@ describe('Integration Tests', () => {
       expect(user.nome).toBe('Test User');
       expect(user.email).toBe('user@example.com');
       expect(user.perfil).toBe(UserProfile.USER);
-      expect(userRepository.findByEmail).toHaveBeenCalledWith('user@example.com');
+      expect(userRepository.findByEmail).toHaveBeenCalledWith(
+        'user@example.com',
+      );
       expect(userRepository.save).toHaveBeenCalled();
     });
 
     it('should list all users', async () => {
       const mockUsers = [
-        new User('id1', 'User 1', 'user1@example.com', 'hash1', UserProfile.USER, new Date(), new Date()),
-        new User('id2', 'User 2', 'user2@example.com', 'hash2', UserProfile.ADMIN, new Date(), new Date()),
+        new User(
+          'id1',
+          'User 1',
+          'user1@example.com',
+          'hash1',
+          UserProfile.USER,
+          new Date(),
+          new Date(),
+        ),
+        new User(
+          'id2',
+          'User 2',
+          'user2@example.com',
+          'hash2',
+          UserProfile.ADMIN,
+          new Date(),
+          new Date(),
+        ),
       ];
 
       userRepository.list.mockResolvedValue(mockUsers);
@@ -226,9 +250,9 @@ describe('Integration Tests', () => {
     it('should throw error for non-existent user', async () => {
       userRepository.findById.mockResolvedValue(null);
 
-      await expect(
-        usersService.findOne('non-existent-id'),
-      ).rejects.toThrow('Usuário não encontrado');
+      await expect(usersService.findOne('non-existent-id')).rejects.toThrow(
+        'Usuário não encontrado',
+      );
 
       expect(userRepository.findById).toHaveBeenCalledWith('non-existent-id');
     });
@@ -265,11 +289,15 @@ describe('Integration Tests', () => {
       userRepository.findByEmail.mockResolvedValue(mockUser);
       jwtService.sign.mockReturnValue('mock-jwt-token');
       accessLogRepository.create.mockResolvedValue(
-        AccessLog.create('user-id', 'user@example.com', '127.0.0.1', 'test-agent'),
+        AccessLog.create(
+          'user-id',
+          'user@example.com',
+          '127.0.0.1',
+          'test-agent',
+        ),
       );
 
-      const bcrypt = require('bcrypt');
-      jest.spyOn(bcrypt, 'compare').mockResolvedValue(true);
+      jest.spyOn(bcrypt, 'compare').mockResolvedValue(true as never);
 
       const loginResult = await authService.login(
         'user@example.com',
